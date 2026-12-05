@@ -15,7 +15,7 @@ Version: see `version:` in `pubspec.yaml`. Min SDK: 21, Target: 35.
 | `carousel_slider ^5` | Image carousels on detail pages |
 | `smooth_page_indicator ^3` | Dot indicators for carousels |
 | `auto_size_text ^3` | Grid card name labels |
-| `firebase_analytics ^10` | Analytics events |
+| `firebase_analytics ^13` | Analytics events |
 | `shared_preferences ^2` | Favorites persistence |
 
 No `json_serializable` — all models use hand-written `fromJson` constructors.
