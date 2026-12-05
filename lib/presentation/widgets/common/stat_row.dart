@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '/utilities/constants.dart';
 
 /// Renders [text] with ` -> ` replaced by a centered arrow icon so the Roboto

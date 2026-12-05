@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '/utilities/constants.dart';
 
 /// Drop-in replacement for [RichText] that inherits the ambient [DefaultTextStyle]

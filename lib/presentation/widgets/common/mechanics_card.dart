@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '/presentation/widgets/common/property_card.dart';
 import '/presentation/widgets/common/stat_row.dart';
 import '/utilities/constants.dart';

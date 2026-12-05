@@ -2,7 +2,7 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:adaptive_theme/adaptive_theme.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 import '/firebase_options.dart';
@@ -141,6 +141,10 @@ class _MyAppState extends State<MyApp> {
           theme: theme,
           darkTheme: darkTheme,
           routerConfig: appRouter.router,
+          // Third-party widgets (reorderables, context_menus, carousel_slider ...) still
+          // use package:flutter/material.dart; the bridge lets them resolve the theme.
+          builder: (context, child) =>
+              MaterialUiCompatibilityBridge(child: child!),
           debugShowCheckedModeBanner: false,
         ),
       ),

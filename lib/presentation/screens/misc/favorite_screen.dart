@@ -1,7 +1,7 @@
 import 'package:btd6wiki/hive/favorite_model.dart';
 import 'package:context_menus/context_menus.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '/analytics/analytics_constants.dart';
 import '/analytics/analytics.dart';
 import '/presentation/widgets/misc/orderable_grid.dart';

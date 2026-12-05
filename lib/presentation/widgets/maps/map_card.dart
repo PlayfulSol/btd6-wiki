@@ -1,5 +1,5 @@
 import 'package:auto_size_text/auto_size_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '/models/base/base_map.dart';
 import '/presentation/widgets/common/app_image.dart';
 import '/utilities/images_url.dart';

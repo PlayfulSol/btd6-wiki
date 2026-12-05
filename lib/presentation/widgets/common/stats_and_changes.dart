@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '/models/towers/common/attack_class.dart' show Attack, Ability;
 import '/presentation/widgets/common/mechanics_card.dart';
 import '/presentation/widgets/common/property_card.dart';

@@ -1,6 +1,6 @@
 import 'package:provider/provider.dart';
 import '/utilities/brand_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'about_us.dart';
 import '/analytics/analytics_constants.dart';

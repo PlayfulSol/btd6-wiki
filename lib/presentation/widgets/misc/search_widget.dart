@@ -1,5 +1,5 @@
 import 'package:provider/provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '/utilities/global_state.dart';
 
 class SearchBarWidget extends StatefulWidget {

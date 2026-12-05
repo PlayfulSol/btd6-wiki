@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '/utilities/constants.dart';
 
 /// Card with a tinted header strip containing the section title, and

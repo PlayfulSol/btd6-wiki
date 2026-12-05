@@ -11,6 +11,7 @@ Version: see `version:` in `pubspec.yaml`. Min SDK: 21, Target: 35.
 |---|---|
 | `go_router ^18` | Navigation |
 | `provider ^6` | State management |
+| `material_ui ^1` | Material widgets and theme (replaces the deprecated `package:flutter/material.dart`) |
 | `adaptive_theme ^3` | System light/dark switching |
 | `carousel_slider ^5` | Image carousels on detail pages |
 | `smooth_page_indicator ^3` | Dot indicators for carousels |
@@ -156,6 +157,8 @@ GameColors.forClass(classType) // returns the right color for a tower class
 - `AdaptiveTheme` with `Themes.lightTheme` / `Themes.darkTheme` in `themes/themes.dart`.
 - Color schemes in `themes/color_schemes.g.dart` — dark: deep navy + orange-gold; light: warm parchment + deep amber.
 - Never use `Colors.teal` — always use `Theme.of(context).colorScheme.primary`.
+- Import `package:material_ui/material_ui.dart`, never `package:flutter/material.dart` (deprecated since Flutter 3.47; the two `ThemeData`/`ColorScheme` classes are different types and do not mix).
+- Third-party widget packages (`reorderables`, `context_menus`, `carousel_slider`, ...) still import the old Material. `MaterialApp.router` in `main.dart` wraps its child in `MaterialUiCompatibilityBridge` so they resolve the theme; without it the favorites screen shows a grey error box in release builds. The bridge is deprecated and temporary: remove it once those packages migrate to `material_ui`.
 
 ### Card layout for grid items (towers, heroes, maps)
 MapCard-style: image fills the top (Expanded), separate bottom row with a 4px colored left-border bar + `AutoSizeText` name + subtitle + star icon. Do **not** use gradient overlays on PNG sprites (transparent backgrounds look bad).

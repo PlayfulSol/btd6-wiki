@@ -1,7 +1,7 @@
 import 'package:context_menus/context_menus.dart';
 import 'package:reorderables/reorderables.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '/hive/favorite_model.dart';
 import '/analytics/analytics.dart';
 import '/presentation/widgets/misc/favorite_card.dart';
