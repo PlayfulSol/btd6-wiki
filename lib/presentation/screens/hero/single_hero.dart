@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -9,6 +9,7 @@ import '/models/towers/hero/hero.dart';
 import '/models/towers/common/hero_level_class.dart';
 import '/presentation/widgets/common/detail_page_scaffold.dart';
 import '/presentation/widgets/common/loader.dart';
+import '/presentation/widgets/common/mechanics_card.dart';
 import '/presentation/widgets/common/image_carousel.dart';
 import '/presentation/widgets/common/property_card.dart';
 import '/presentation/widgets/common/stat_row.dart';
@@ -19,7 +20,6 @@ import '/analytics/analytics.dart';
 import '/utilities/favorite_state.dart';
 import '/utilities/images_url.dart';
 import '/utilities/constants.dart';
-
 
 class SingleHero extends StatefulWidget {
   final AnalyticsHelper analyticsHelper;
@@ -78,11 +78,17 @@ class _SingleHeroState extends State<SingleHero> {
           .where((s) => s.portraits.any((p) => p.image.isNotEmpty))
           .toList();
       skinsNames = validSkins.map((s) => s.name).toList();
-      skinsFirstImages = validSkins.map((s) {
-        final lvl1 = s.imageForLevel('1');
-        if (lvl1 != null) return lvl1;
-        return s.portraits.firstWhere((p) => p.image.isNotEmpty, orElse: () => s.portraits.first).image;
-      }).where((img) => img.isNotEmpty).toList();
+      skinsFirstImages = validSkins
+          .map((s) {
+            final lvl1 = s.imageForLevel('1');
+            if (lvl1 != null) return lvl1;
+            return s.portraits
+                .firstWhere((p) => p.image.isNotEmpty,
+                    orElse: () => s.portraits.first)
+                .image;
+          })
+          .where((img) => img.isNotEmpty)
+          .toList();
     });
   }
 
@@ -117,8 +123,8 @@ class _SingleHeroState extends State<SingleHero> {
       isFavorite: isFav,
       onFavoriteToggle: () =>
           favoriteState.toggleFavoriteFunc(context, singleHero),
-      headerContent: Positioned.fill(
-        bottom: 56,
+      headerContent: Padding(
+        padding: const EdgeInsets.only(bottom: 56),
         child: LayoutBuilder(
           builder: (context, constraints) => ImageCarousel(
             images: skinsFirstImages,
@@ -184,7 +190,8 @@ class _SingleHeroState extends State<SingleHero> {
                   ),
                 ),
                 backgroundColor: GameColors.danger.withValues(alpha: 0.12),
-                side: BorderSide(color: GameColors.danger.withValues(alpha: 0.4)),
+                side:
+                    BorderSide(color: GameColors.danger.withValues(alpha: 0.4)),
                 visualDensity: VisualDensity.compact,
               ),
           ],
@@ -197,38 +204,33 @@ class _SingleHeroState extends State<SingleHero> {
           ),
         ],
         const SizedBox(height: 12),
-
         PropertyCard(
           title: 'Description',
           children: [Text(singleHero.inGameDesc, style: normalStyle)],
         ),
         const SizedBox(height: 12),
-
         PropertyCard(
           title: 'Stats',
-          titleWidget: diffHasPrefix(singleHero.versionDiff, 'stats.')
+          titleWidget: diffHasOtherThan(singleHero.versionDiff, 'cost.')
               ? cardBadgeTitle(context, 'Stats')
               : null,
           children: [
-            StatTileGrid(
-              items: <(String, String)>[
-                if (singleHero.attacks.isNotEmpty) ...[
-                  ('Damage', singleHero.attacks.first.damage),
-                  ('Pierce', singleHero.attacks.first.pierce),
-                  ('Attack Speed', singleHero.attacks.first.attackSpeed),
-                  ('Range', singleHero.attacks.first.range),
-                  ('Camo', singleHero.attacks.first.camo ? 'Yes' : 'No'),
-                  if (singleHero.attacks.first.damageModifiers.isNotEmpty)
-                    ('Damage Mods', singleHero.attacks.first.damageModifiers),
-                ],
+            ...rootStatsChildren(
+              context,
+              attacks: singleHero.attacks,
+              damageType: singleHero.damageType,
+              entityId: singleHero.id,
+              fields: [
                 ('Footprint', singleHero.footprint),
                 ('Damage Type', singleHero.damageType),
-                if (singleHero.target.isNotEmpty) ('Targeting', singleHero.target),
-              ].where((e) => e.$2.isNotEmpty).toList(),
+                ('Targeting', singleHero.target),
+                ('Camo Unlock', singleHero.camoUnlock),
+              ],
             ),
-            if (filterDiff(singleHero.versionDiff, 'stats.') != null) ...[
+            if (filterDiffExcept(singleHero.versionDiff, 'cost.') != null) ...[
               const SizedBox(height: 8),
-              ChangesWidget(changes: filterDiff(singleHero.versionDiff, 'stats.')!),
+              ChangesWidget(
+                  changes: filterDiffExcept(singleHero.versionDiff, 'cost.')!),
             ],
           ],
         ),
@@ -247,12 +249,15 @@ class _SingleHeroState extends State<SingleHero> {
             ]),
             if (filterDiff(singleHero.versionDiff, 'cost.') != null) ...[
               const SizedBox(height: 8),
-              ChangesWidget(changes: filterDiff(singleHero.versionDiff, 'cost.')!),
+              ChangesWidget(
+                  changes: filterDiff(singleHero.versionDiff, 'cost.')!),
             ],
           ],
         ),
-
-
+        if (singleHero.mechanics != null) ...[
+          const SizedBox(height: 12),
+          MechanicsCard(mechanics: singleHero.mechanics!),
+        ],
         if (singleHero.skins.isNotEmpty) ...[
           const SizedBox(height: 12),
           SizedBox(
@@ -260,14 +265,11 @@ class _SingleHeroState extends State<SingleHero> {
             child: ElevatedButton.icon(
               icon: const Icon(Icons.style_outlined),
               label: const Text('View All Skins'),
-              onPressed: () =>
-                  context.push('/heroes/${singleHero.id}/skins'),
+              onPressed: () => context.push('/heroes/${singleHero.id}/skins'),
             ),
           ),
         ],
-
         const SizedBox(height: 12),
-
         ListView.builder(
           primary: false,
           shrinkWrap: true,

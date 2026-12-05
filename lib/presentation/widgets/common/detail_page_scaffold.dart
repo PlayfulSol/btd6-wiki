@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '/utilities/constants.dart';
 
 /// Shared scaffold for all detail pages (tower, hero, bloon, boss, map).
@@ -53,6 +53,7 @@ class DetailPageScaffold extends StatelessWidget {
             expandedHeight: 300,
             pinned: true,
             stretch: true,
+            backgroundColor: colorScheme.surface.withValues(alpha: 0.75),
             title: Text(title, style: sliverTitleStyle),
             actions: [
               if (isFavorite != null && onFavoriteToggle != null)
@@ -69,7 +70,22 @@ class DetailPageScaffold extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   ColoredBox(color: accentColor.withValues(alpha: bgAlpha)),
-                  headerContent,
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: MediaQuery.paddingOf(context).top,
+                    ),
+                    child: headerContent,
+                  ),
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: Container(
+                      height:
+                          MediaQuery.paddingOf(context).top + kToolbarHeight,
+                      color: colorScheme.surface.withValues(alpha: 0.65),
+                    ),
+                  ),
                   Align(
                     alignment: Alignment.bottomCenter,
                     child: Container(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Renders a sprite with a theme-aware outline so it's readable on both
 /// light and dark backgrounds (e.g. White Bloon, Ice Monkey).

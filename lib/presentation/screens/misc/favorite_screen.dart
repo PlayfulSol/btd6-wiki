@@ -1,7 +1,7 @@
 import 'package:btd6wiki/hive/favorite_model.dart';
 import 'package:context_menus/context_menus.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '/analytics/analytics_constants.dart';
 import '/analytics/analytics.dart';
 import '/presentation/widgets/misc/orderable_grid.dart';
@@ -31,7 +31,16 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
   @override
   Widget build(BuildContext context) {
     final constraintsValues = getPreset(MediaQuery.of(context).size);
+    final theme = Theme.of(context);
     return ContextMenuOverlay(
+      // context_menus reads the old Material theme, which does not exist under
+      // material_ui and falls back to a light theme (dark text in dark mode).
+      buttonStyle: ContextMenuButtonStyle(
+        fgColor: theme.colorScheme.onSurface,
+        hoverFgColor: theme.colorScheme.onPrimaryContainer,
+        hoverBgColor: theme.colorScheme.primaryContainer,
+        textStyle: theme.textTheme.bodyMedium,
+      ),
       cardBuilder: (context, children) => Card(
         elevation: 10,
         child: Column(children: children),

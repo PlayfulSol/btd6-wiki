@@ -7,6 +7,7 @@ class HeroLevelData {
   final String description;
   final List<Attack> attacks;
   final List<Ability> abilities;
+  final Map<String, dynamic>? mechanics;
   final String? upgrade;
   final String? upgradeBody;
   final Map<String, String>? versionDiff;
@@ -18,6 +19,7 @@ class HeroLevelData {
         description = json['description'] ?? '',
         attacks = parseAttacks(json['attacks']),
         abilities = parseAbilities(json['abilities']),
+        mechanics = parseMechanics(json['mechanics']),
         upgrade = json['upgrade'],
         upgradeBody = json['upgradeBody'] as String?,
         versionDiff = json['versionDiff'] != null

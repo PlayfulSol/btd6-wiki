@@ -38,5 +38,6 @@ class MapModel extends BaseMap {
           json['image'] as String,
           json['type'] as String,
           json['difficulty'] as String,
+          changes: json['changes'] as String?,
         );
 }

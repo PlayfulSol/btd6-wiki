@@ -1,8 +1,9 @@
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '/models/towers/common/hero_level_class.dart';
 import '/presentation/widgets/common/app_image.dart';
 import '/presentation/widgets/common/carousel_with_indicator.dart';
+import '/presentation/widgets/common/mechanics_card.dart';
 import '/presentation/widgets/common/stat_row.dart';
 import '/presentation/widgets/common/stats_and_changes.dart';
 import '/analytics/analytics_constants.dart';
@@ -128,12 +129,21 @@ class _HeroLevelState extends State<HeroLevel> {
               Divider(height: 1, color: colorScheme.outlineVariant),
               const SizedBox(height: 8),
               StatTile(label: 'XP Cost', value: widget.level.xpCost),
-              if (widget.level.attacks.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                AttacksWidget(attacks: widget.level.attacks, abilities: widget.level.abilities),
+              if (widget.level.attacks.isNotEmpty ||
+                  widget.level.abilities.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                AttacksWidget(
+                  attacks: widget.level.attacks,
+                  abilities: widget.level.abilities,
+                  entityId: widget.heroId,
+                ),
+              ],
+              if (widget.level.mechanics != null) ...[
+                const SizedBox(height: 12),
+                MechanicsCard(mechanics: widget.level.mechanics!),
               ],
               if (widget.level.versionDiff != null) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 ChangesWidget(changes: widget.level.versionDiff!, attacks: widget.level.attacks, abilities: widget.level.abilities),
               ],
             ],

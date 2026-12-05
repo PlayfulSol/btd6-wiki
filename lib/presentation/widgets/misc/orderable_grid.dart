@@ -1,7 +1,7 @@
 import 'package:context_menus/context_menus.dart';
-import 'package:reorderables/reorderables.dart';
+import 'package:flutter_reorderable_grid_view/widgets/widgets.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '/hive/favorite_model.dart';
 import '/analytics/analytics.dart';
 import '/presentation/widgets/misc/favorite_card.dart';
@@ -32,6 +32,7 @@ class OrderableGrid extends StatefulWidget {
 class _OrderableGridState extends State<OrderableGrid> {
   final ScrollController scrollController = ScrollController();
   late List<FavoriteModel> _items;
+  bool _reordered = false;
 
   @override
   void initState() {
@@ -49,50 +50,54 @@ class _OrderableGridState extends State<OrderableGrid> {
 
   @override
   Widget build(BuildContext context) {
-    List<Widget> orderedItems = List.generate(
-      _items.length,
-      (index) => SizedBox(
-        width: 120,
-        height: 185,
-        child: FavoriteCard(
-          favItem: _items[index],
-          analyticsHelper: widget.analyticsHelper,
-          typeName: widget.categoryType,
-          constraintsValues: widget.constraints,
-        ),
-      ),
-    );
+    final spacing = MediaQuery.of(context).size.width * 0.02;
     return Consumer<FavoriteState>(
       builder: (context, favoriteState, child) {
-        if (orderedItems.isNotEmpty) {
-          return ReorderableWrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            alignment: WrapAlignment.center,
-            spacing: MediaQuery.of(context).size.width * 0.02,
-            runSpacing: MediaQuery.of(context).size.width * 0.02,
-            reorderAnimationDuration: const Duration(milliseconds: 0),
-            scrollAnimationDuration: const Duration(milliseconds: 200),
-            controller: scrollController,
-            padding: const EdgeInsets.all(12),
-            onNoReorder: (index) {
-              context.contextMenuOverlay.show(
-                DraggablePopMenu(
-                  selectedItem: _items[index],
-                ),
-              );
+        if (_items.isEmpty) return const SizedBox.shrink();
+        return SingleChildScrollView(
+          controller: scrollController,
+          padding: const EdgeInsets.all(12),
+          child: ReorderableBuilder<FavoriteModel>.wrap(
+            // onDragEnd runs right before onReorder, and onReorder only runs
+            // when the card moved. A long press released in place opens the menu.
+            onDragEnd: (index) {
+              _reordered = false;
+              final overlay = context.contextMenuOverlay;
+              Future.microtask(() {
+                if (!mounted || _reordered) return;
+                overlay.show(DraggablePopMenu(selectedItem: _items[index]));
+              });
             },
-            onReorder: (oldIndex, newIndex) {
+            onReorder: (reorderedListFunction) {
+              _reordered = true;
               setState(() {
-                final favItem = _items.removeAt(oldIndex);
-                _items.insert(newIndex, favItem);
+                _items = reorderedListFunction(_items);
               });
               favoriteState.updateIndexes(widget.categoryType, _items);
             },
-            children: orderedItems,
-          );
-        } else {
-          return const SizedBox.shrink();
-        }
+            builder: (children) => Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              alignment: WrapAlignment.center,
+              spacing: spacing,
+              runSpacing: spacing,
+              children: children,
+            ),
+            children: [
+              for (final item in _items)
+                SizedBox(
+                  key: ValueKey('${item.type}/${item.id}'),
+                  width: 120,
+                  height: 185,
+                  child: FavoriteCard(
+                    favItem: item,
+                    analyticsHelper: widget.analyticsHelper,
+                    typeName: widget.categoryType,
+                    constraintsValues: widget.constraints,
+                  ),
+                ),
+            ],
+          ),
+        );
       },
     );
   }

@@ -1,11 +1,12 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '/models/towers/tower/tower.dart';
 import '/presentation/widgets/common/app_image.dart';
 import '/presentation/widgets/common/detail_page_scaffold.dart';
 import '/presentation/widgets/common/loader.dart';
+import '/presentation/widgets/common/mechanics_card.dart';
 import '/presentation/widgets/common/property_card.dart';
 import '/presentation/widgets/common/stat_row.dart';
 import '/presentation/widgets/common/stats_and_changes.dart';
@@ -89,8 +90,7 @@ class _SingleTowerState extends State<SingleTower> {
       title: tower.name,
       accentColor: classColor,
       isFavorite: isFav,
-      onFavoriteToggle: () =>
-          favoriteState.toggleFavoriteFunc(context, tower),
+      onFavoriteToggle: () => favoriteState.toggleFavoriteFunc(context, tower),
       headerContent: Padding(
         padding: const EdgeInsets.fromLTRB(24, 56, 24, 52),
         child: AppImage(path: towerImage(tower.image)),
@@ -124,7 +124,8 @@ class _SingleTowerState extends State<SingleTower> {
                   ),
                 ),
                 backgroundColor: GameColors.danger.withValues(alpha: 0.12),
-                side: BorderSide(color: GameColors.danger.withValues(alpha: 0.4)),
+                side:
+                    BorderSide(color: GameColors.danger.withValues(alpha: 0.4)),
                 visualDensity: VisualDensity.compact,
               ),
           ],
@@ -137,30 +138,25 @@ class _SingleTowerState extends State<SingleTower> {
         const SizedBox(height: 12),
         PropertyCard(
           title: 'Stats',
-          titleWidget: diffHasPrefix(tower.versionDiff, 'stats.')
+          titleWidget: diffHasOtherThan(tower.versionDiff, 'cost.')
               ? cardBadgeTitle(context, 'Stats')
               : null,
           children: [
-            StatTileGrid(
-              items: <(String, String)>[
-                if (tower.attacks.isNotEmpty) ...[
-                  ('Damage', tower.attacks.first.damage),
-                  ('Pierce', tower.attacks.first.pierce),
-                  ('Attack Speed', tower.attacks.first.attackSpeed),
-                  ('Range', tower.attacks.first.range),
-                  ('Camo', tower.attacks.first.camo ? 'Yes' : 'No'),
-                  if (tower.attacks.first.damageModifiers.isNotEmpty)
-                    ('Damage Mods', tower.attacks.first.damageModifiers),
-                ],
+            ...rootStatsChildren(
+              context,
+              attacks: tower.attacks,
+              damageType: tower.damageType,
+              fields: [
                 ('Footprint', tower.footprint),
                 ('Damage Type', tower.damageType),
                 ('Target', tower.target),
                 ('Camo Unlock', tower.camoUnlock),
-              ].where((e) => e.$2.isNotEmpty).toList(),
+              ],
             ),
-            if (filterDiff(tower.versionDiff, 'stats.') != null) ...[
+            if (filterDiffExcept(tower.versionDiff, 'cost.') != null) ...[
               const SizedBox(height: 8),
-              ChangesWidget(changes: filterDiff(tower.versionDiff, 'stats.')!),
+              ChangesWidget(
+                  changes: filterDiffExcept(tower.versionDiff, 'cost.')!),
             ],
           ],
         ),
@@ -183,6 +179,10 @@ class _SingleTowerState extends State<SingleTower> {
             ],
           ],
         ),
+        if (tower.mechanics != null) ...[
+          const SizedBox(height: 12),
+          MechanicsCard(mechanics: tower.mechanics!),
+        ],
         const SizedBox(height: 12),
         ListView.builder(
           primary: false,

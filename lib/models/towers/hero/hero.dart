@@ -13,9 +13,11 @@ class HeroModelV2 {
   final String target;
   final String footprint;
   final String damageType;
+  final String camoUnlock;
   final Cost cost;
   final List<Attack> attacks;
   final List<Ability> abilities;
+  final Map<String, dynamic>? mechanics;
   final List<HeroSkin> skins;
   final List<HeroLevelData> levels;
   final String? changes;
@@ -31,9 +33,11 @@ class HeroModelV2 {
         target = json['target'] ?? '',
         footprint = json['footprint'] ?? '',
         damageType = json['damageType'] ?? '',
+        camoUnlock = json['camoUnlock'] ?? '',
         cost = Cost.fromJson(json['cost']),
         attacks = parseAttacks(json['attacks']),
         abilities = parseAbilities(json['abilities']),
+        mechanics = parseMechanics(json['mechanics']),
         skins = (json['skins'] as List? ?? [])
             .map((e) => HeroSkin.fromJson(e))
             .toList(),

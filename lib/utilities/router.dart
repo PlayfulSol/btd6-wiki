@@ -1,6 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '/presentation/screens/tower/single_tower.dart';
 import '/presentation/screens/hero/single_hero.dart';
 import '/presentation/screens/hero/hero_skins.dart';
@@ -11,6 +11,13 @@ import '/presentation/screens/misc/favorite_screen.dart';
 import '/main.dart';
 import '/analytics/analytics.dart';
 import '/utilities/constants.dart';
+
+/// Page for a detail route. go_router keys pages by the route pattern
+/// (`/bloons/:id`), so `context.go('/bloons/blue')` from `/bloons/red` would
+/// reuse the open page and its State and never reload. Keying by the real
+/// path gives every id its own page.
+Page<void> _detailPage(GoRouterState state, Widget child) =>
+    MaterialPage<void>(key: ValueKey<String>(state.uri.path), child: child);
 
 class AppRouter {
   final FirebaseAnalytics analytics;
@@ -49,11 +56,14 @@ class AppRouter {
         routes: [
           GoRoute(
             path: ':id',
-            builder: (context, state) {
+            pageBuilder: (context, state) {
               final id = state.pathParameters['id']!;
-              return SingleTower(
-                towerId: id,
-                analyticsHelper: AnalyticsHelper(analytics),
+              return _detailPage(
+                state,
+                SingleTower(
+                  towerId: id,
+                  analyticsHelper: AnalyticsHelper(analytics),
+                ),
               );
             },
           ),
@@ -72,21 +82,27 @@ class AppRouter {
         routes: [
           GoRoute(
             path: ':id',
-            builder: (context, state) {
+            pageBuilder: (context, state) {
               final id = state.pathParameters['id']!;
-              return SingleHero(
-                heroId: id,
-                analyticsHelper: AnalyticsHelper(analytics),
+              return _detailPage(
+                state,
+                SingleHero(
+                  heroId: id,
+                  analyticsHelper: AnalyticsHelper(analytics),
+                ),
               );
             },
             routes: [
               GoRoute(
                 path: 'skins',
-                builder: (context, state) {
+                pageBuilder: (context, state) {
                   final id = state.pathParameters['id']!;
-                  return HeroSkins(
-                    heroId: id,
-                    analyticsHelper: AnalyticsHelper(analytics),
+                  return _detailPage(
+                    state,
+                    HeroSkins(
+                      heroId: id,
+                      analyticsHelper: AnalyticsHelper(analytics),
+                    ),
                   );
                 },
               ),
@@ -107,11 +123,14 @@ class AppRouter {
         routes: [
           GoRoute(
             path: ':id',
-            builder: (context, state) {
+            pageBuilder: (context, state) {
               final id = state.pathParameters['id']!;
-              return SingleBloon(
-                bloonId: id,
-                analyticsHelper: AnalyticsHelper(analytics),
+              return _detailPage(
+                state,
+                SingleBloon(
+                  bloonId: id,
+                  analyticsHelper: AnalyticsHelper(analytics),
+                ),
               );
             },
           ),
@@ -119,11 +138,14 @@ class AppRouter {
       ),
       GoRoute(
         path: '/bosses/:id',
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final id = state.pathParameters['id']!;
-          return BossBloon(
-            bossId: id,
-            analyticsHelper: AnalyticsHelper(analytics),
+          return _detailPage(
+            state,
+            BossBloon(
+              bossId: id,
+              analyticsHelper: AnalyticsHelper(analytics),
+            ),
           );
         },
       ),
@@ -140,11 +162,14 @@ class AppRouter {
         routes: [
           GoRoute(
             path: ':id',
-            builder: (context, state) {
+            pageBuilder: (context, state) {
               final id = state.pathParameters['id']!;
-              return SingleMap(
-                mapId: id,
-                analyticsHelper: AnalyticsHelper(analytics),
+              return _detailPage(
+                state,
+                SingleMap(
+                  mapId: id,
+                  analyticsHelper: AnalyticsHelper(analytics),
+                ),
               );
             },
           ),
@@ -159,4 +184,3 @@ class AppRouter {
     ],
   );
 }
-

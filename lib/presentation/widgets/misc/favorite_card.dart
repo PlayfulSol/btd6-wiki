@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '/hive/favorite_model.dart';
 import '/presentation/widgets/common/app_image.dart';
@@ -26,21 +26,25 @@ class FavoriteCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<FavoriteState>(
       builder: (context, favoriteState, child) {
-        return InkWell(
-          onTap: () {
-            if (!favoriteState.isMultiSelectMode) {
-              navigateToPage(
-                context,
-                favItem,
-                analyticsHelper,
-                kFavoritesClass,
-                card,
-              );
-            } else {
-              favoriteState.toggleFavoriteFunc(context, favItem);
-            }
-          },
-          child: Card(
+        // The InkWell sits inside the Card so the Card's own Material hosts the
+        // ink. Outside the Card it needs a Material ancestor, which the drag
+        // feedback overlay of the reorderable grid does not provide.
+        return Card(
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () {
+              if (!favoriteState.isMultiSelectMode) {
+                navigateToPage(
+                  context,
+                  favItem,
+                  analyticsHelper,
+                  kFavoritesClass,
+                  card,
+                );
+              } else {
+                favoriteState.toggleFavoriteFunc(context, favItem);
+              }
+            },
             child: Padding(
               padding: const EdgeInsets.all(8),
               child: Column(

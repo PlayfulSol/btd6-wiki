@@ -9,6 +9,7 @@ class TowerUpgrade {
   final Cost cost;
   final List<Attack> attacks;
   final List<Ability> abilities;
+  final Map<String, dynamic>? mechanics;
   final Map<String, String>? changes;
 
   TowerUpgrade.fromJson(Map<String, dynamic> json)
@@ -19,6 +20,7 @@ class TowerUpgrade {
         cost = Cost.fromJson(json['cost']),
         attacks = parseAttacks(json['attacks']),
         abilities = parseAbilities(json['abilities']),
+        mechanics = parseMechanics(json['mechanics']),
         changes = json['versionDiff'] != null
             ? Map<String, String>.from(json['versionDiff'])
             : null;

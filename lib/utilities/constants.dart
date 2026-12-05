@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const String kTowers = 'towers';
 const String kHeroes = 'heroes';
@@ -7,7 +7,7 @@ const String kBlimps = 'blimps';
 const String kBosses = 'bosses';
 const String kMaps = 'maps';
 
-const int gameVersion = 55;
+const String gameVersion = '58.0';
 
 const int kTowersIndex = 0;
 const int kHeroesIndex = 1;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:btd6wiki/main.dart';
 import 'package:btd6wiki/utilities/global_state.dart';
 import 'package:btd6wiki/utilities/favorite_state.dart';
+import 'package:btd6wiki/utilities/seen_state.dart';
 import 'package:btd6wiki/utilities/constants.dart';
 import 'package:btd6wiki/models/base/base_tower.dart';
 import 'package:btd6wiki/models/base/base_hero.dart';
@@ -22,6 +23,8 @@ Map<String, dynamic> _emptyEntities() => {
       kBloons: <BaseBloon>[],
       kBosses: <BaseModel>[],
     };
+
+late SeenState _seenState;
 
 Widget _buildApp(GlobalState globalState, FavoriteState favoriteState) {
   final analytics = FakeAnalyticsHelper();
@@ -70,6 +73,7 @@ Widget _buildApp(GlobalState globalState, FavoriteState favoriteState) {
     providers: [
       ChangeNotifierProvider.value(value: globalState),
       ChangeNotifierProvider.value(value: favoriteState),
+      ChangeNotifierProvider.value(value: _seenState),
     ],
     child: MaterialApp.router(routerConfig: router),
   );
@@ -84,6 +88,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     globalState = GlobalState();
     favoriteState = FavoriteState(prefs);
+    _seenState = SeenState(prefs);
   });
 
   // ── No crash on mount ─────────────────────────────────────────────────────

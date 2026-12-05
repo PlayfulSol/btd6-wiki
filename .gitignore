@@ -58,3 +58,6 @@ android/.kotlin/
 
 # Work-session notes and audit docs
 notes/
+
+# macOS (generated, not a supported target)
+/macos/
