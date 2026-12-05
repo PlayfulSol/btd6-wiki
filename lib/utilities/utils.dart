@@ -9,6 +9,7 @@ import '/models/base/base_hero.dart';
 import '/models/base/base_map.dart';
 import '/models/base/base_model.dart';
 import 'layout_presets.dart';
+import 'humanize.dart';
 import 'images_url.dart';
 import 'constants.dart';
 
@@ -44,18 +45,7 @@ String formatWithCommas(int n) {
   return buf.toString();
 }
 
-String camelToTitle(String s) {
-  final withSpaces = s.replaceAll('_', ' ').replaceAll(':', ' ');
-  final spaced = withSpaces.replaceAllMapped(
-    RegExp(r'([a-z])([A-Z])'),
-    (m) => '${m[1]} ${m[2]}',
-  );
-  return spaced
-      .split(' ')
-      .where((w) => w.isNotEmpty)
-      .map((w) => w[0].toUpperCase() + w.substring(1))
-      .join(' ');
-}
+String camelToTitle(String s) => humanizeKey(s);
 
 String formatBigNumber(int number) {
   if (number < 1000) {

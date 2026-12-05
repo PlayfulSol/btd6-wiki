@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '/models/towers/common/upgrade_class.dart';
 import '/presentation/widgets/common/app_image.dart';
+import '/presentation/widgets/common/mechanics_card.dart';
 import '/presentation/widgets/common/stat_row.dart';
 import '/presentation/widgets/common/stats_and_changes.dart';
 import '/analytics/analytics_constants.dart';
@@ -156,9 +157,14 @@ class MonkeyPath extends StatelessWidget {
                               ]),
                             ],
                           ),
-                          if (upgrade.attacks.isNotEmpty) ...[
+                          if (upgrade.attacks.isNotEmpty ||
+                              upgrade.abilities.isNotEmpty) ...[
                             const SizedBox(height: 12),
                             AttacksWidget(attacks: upgrade.attacks, abilities: upgrade.abilities),
+                          ],
+                          if (upgrade.mechanics != null) ...[
+                            const SizedBox(height: 12),
+                            MechanicsCard(mechanics: upgrade.mechanics!),
                           ],
                           if (upgrade.changes != null) ...[
                             const SizedBox(height: 12),

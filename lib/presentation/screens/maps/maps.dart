@@ -39,10 +39,15 @@ class _MapsState extends State<Maps> {
       screenClass: kMainPagesClass,
       screenName: kMaps,
     );
-    _sortedMaps = [...widget.maps]
-      ..sort((a, b) =>
-          mapDifficulties.indexOf(a.difficulty) -
-          mapDifficulties.indexOf(b.difficulty));
+    // List.sort is not stable: sort by difficulty, then by the position in the
+    // data so each difficulty keeps the order of assets/data/index/maps.json.
+    final indexed = widget.maps.indexed.toList()
+      ..sort((a, b) {
+        final byDifficulty = mapDifficulties.indexOf(a.$2.difficulty) -
+            mapDifficulties.indexOf(b.$2.difficulty);
+        return byDifficulty != 0 ? byDifficulty : a.$1 - b.$1;
+      });
+    _sortedMaps = [for (final (_, map) in indexed) map];
   }
 
   Color _chipColor(BuildContext context, String option) {
@@ -131,6 +136,9 @@ class _MapsState extends State<Maps> {
                                 singleMap: map,
                                 isFavorite: favoriteState.isFavorite(map.type, map.id),
                                 showChangeBadge: showBadge,
+                                onDismissChangeBadge: showBadge
+                                    ? () => seenState.markSeen(map.id)
+                                    : null,
                                 onLongPress: () => favoriteState.toggleFavoriteFunc(
                                     context, map),
                                 onTap: () {

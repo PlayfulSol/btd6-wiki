@@ -59,32 +59,56 @@ class BossTiers {
             .toList();
 }
 
+/// A minion value that is either one flat value, or one value per boss tier
+/// for Normal and Elite (a bare number in `normal`/`elite` counts as one tier).
+class TieredValue<T> {
+  final T? flat;
+  final List<T>? normal;
+  final List<T>? elite;
+
+  const TieredValue._({this.flat, this.normal, this.elite});
+
+  bool get isTiered => normal != null || elite != null;
+
+  static TieredValue<T>? parse<T>(dynamic v, T Function(dynamic) convert) {
+    if (v == null) return null;
+    if (v is! Map) return TieredValue._(flat: convert(v));
+    List<T>? list(dynamic x) => x == null
+        ? null
+        : x is List
+            ? x.map(convert).toList()
+            : [convert(x)];
+    return TieredValue._(normal: list(v['normal']), elite: list(v['elite']));
+  }
+}
+
 class BossMinion {
   final String id;
   final String name;
   final String image;
   final String? imageElite;
-  final bool isMoab;
+  final TieredValue<bool> isMoab;
   final bool isCamo;
+  final TieredValue<bool>? distributeDamageToChildren;
   // health is either a flat int or per-tier lists
   final int? healthFlat;
   final List<int>? healthNormal;
   final List<int>? healthElite;
-  // speed is either a flat double or per-mode
-  final double? speedFlat;
-  final double? speedNormal;
-  final double? speedElite;
+  final TieredValue<double>? speed;
 
   bool get hasTierHealth => healthNormal != null;
-  bool get hasModeSpeed => speedNormal != null;
 
   BossMinion.fromJson(Map<String, dynamic> json)
       : id = json['id'] as String,
         name = json['name'] as String,
         image = json['image'] as String,
         imageElite = json['imageElite'] as String?,
-        isMoab = json['isMoab'] as bool? ?? false,
+        isMoab = TieredValue.parse<bool>(
+                json['isMoab'], (e) => e as bool? ?? false) ??
+            const TieredValue._(flat: false),
         isCamo = json['isCamo'] as bool? ?? false,
+        distributeDamageToChildren = TieredValue.parse<bool>(
+            json['distributeDamageToChildren'], (e) => e as bool? ?? false),
         healthFlat =
             json['health'] is int ? json['health'] as int : null,
         healthNormal = json['health'] is Map
@@ -93,14 +117,6 @@ class BossMinion {
         healthElite = json['health'] is Map
             ? List<int>.from(json['health']['elite'] ?? [])
             : null,
-        speedFlat =
-            json['speed'] is num && json['speed'] is! Map
-                ? (json['speed'] as num).toDouble()
-                : null,
-        speedNormal = json['speed'] is Map
-            ? (json['speed']['normal'] as num).toDouble()
-            : null,
-        speedElite = json['speed'] is Map
-            ? (json['speed']['elite'] as num).toDouble()
-            : null;
+        speed = TieredValue.parse<double>(
+            json['speed'], (e) => (e as num).toDouble());
 }

@@ -12,6 +12,7 @@ import '/presentation/widgets/common/property_card.dart';
 import '/presentation/widgets/common/stat_row.dart';
 import '/utilities/favorite_state.dart';
 import '/utilities/images_url.dart';
+import '/utilities/strings.dart';
 import '/utilities/constants.dart';
 import '/presentation/widgets/maps/map_card.dart';
 
@@ -87,18 +88,38 @@ class _SingleMapState extends State<SingleMap> {
         ),
       ),
       body: [
-        Chip(
-          label: Text(
-            map.difficulty,
-            style: TextStyle(
-              color: accentColor,
-              fontWeight: FontWeight.w600,
-              fontSize: 12,
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            Chip(
+              label: Text(
+                map.difficulty,
+                style: TextStyle(
+                  color: accentColor,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                ),
+              ),
+              backgroundColor: accentColor.withValues(alpha: 0.12),
+              side: BorderSide(color: accentColor.withValues(alpha: 0.4)),
+              visualDensity: VisualDensity.compact,
             ),
-          ),
-          backgroundColor: accentColor.withValues(alpha: 0.12),
-          side: BorderSide(color: accentColor.withValues(alpha: 0.4)),
-          visualDensity: VisualDensity.compact,
+            if (map.changes != null)
+              Chip(
+                label: Text(
+                  map.changes == 'new' ? 'New' : 'Updated',
+                  style: const TextStyle(
+                    color: GameColors.danger,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                ),
+                backgroundColor: GameColors.danger.withValues(alpha: 0.12),
+                side: BorderSide(color: GameColors.danger.withValues(alpha: 0.4)),
+                visualDensity: VisualDensity.compact,
+              ),
+          ],
         ),
         const SizedBox(height: 12),
 
@@ -129,7 +150,7 @@ class _SingleMapState extends State<SingleMap> {
             children: [
               StatTileGrid(
                 items: mapDifficultyToReward[map.difficulty]!.entries
-                    .map((e) => (e.key, e.value))
+                    .map((e) => (capitalizeEveryWord(e.key), e.value))
                     .toList(),
               ),
             ],

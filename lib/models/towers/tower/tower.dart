@@ -17,6 +17,7 @@ class TowerModelV2 {
   final Cost cost;
   final List<Attack> attacks;
   final List<Ability> abilities;
+  final Map<String, dynamic>? mechanics;
   final MonkeyPathsV2 paths;
   final String? changes;
   final Map<String, String>? versionDiff;
@@ -36,6 +37,7 @@ class TowerModelV2 {
         cost = Cost.fromJson(json['cost']),
         attacks = parseAttacks(json['attacks']),
         abilities = parseAbilities(json['abilities']),
+        mechanics = parseMechanics(json['mechanics']),
         paths = MonkeyPathsV2.fromJson(json['paths']),
         changes = json['changes'] as String?,
         versionDiff = json['versionDiff'] != null

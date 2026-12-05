@@ -12,11 +12,13 @@ import '/models/bloons/boss/boss_health_class.dart';
 import '/models/bloons/boss/boss_bloon.dart';
 import '/presentation/widgets/common/property_card.dart';
 import '/presentation/widgets/common/stat_row.dart';
+import '/presentation/widgets/common/stats_and_changes.dart';
 import '/analytics/analytics_constants.dart';
 import '/analytics/analytics.dart';
 import '/utilities/favorite_state.dart';
 import '/utilities/images_url.dart';
 import '/utilities/constants.dart';
+import '/utilities/humanize.dart';
 import '/utilities/utils.dart';
 
 // BTD6 multi-player health scaling per player count (1× base, +20% per player).
@@ -111,7 +113,7 @@ class _BossBloonState extends State<BossBloon> {
   }
 
   String _mechanicLabel(String key) =>
-      _mechanicsMeta[key]?[0] ?? camelToTitle(key);
+      _mechanicsMeta[key]?[0] ?? humanizeKey(key);
 
   // ── Build ─────────────────────────────────────────────────────────────────
 
@@ -258,6 +260,11 @@ class _BossBloonState extends State<BossBloon> {
           ],
         ),
 
+        if (boss.versionDiff != null) ...[
+          const SizedBox(height: 12),
+          ChangesWidget(changes: boss.versionDiff!),
+        ],
+
         if (boss.mechanics.isNotEmpty) ...[
           const SizedBox(height: 12),
           PropertyCard(
@@ -346,7 +353,7 @@ class _BossBloonState extends State<BossBloon> {
                   Row(
                     children: [
                       Text(m.name, style: smallTitleStyle),
-                      if (m.isMoab) ...[
+                      if (_anyTrue(m.isMoab)) ...[
                         const SizedBox(width: 8),
                         _badge('MOAB', GameColors.moab),
                       ],
@@ -378,12 +385,11 @@ class _BossBloonState extends State<BossBloon> {
                             )),
                   ],
                   const SizedBox(height: 4),
-                  if (m.speedFlat != null)
-                    Text('Speed: ${m.speedFlat}', style: normalStyle),
-                  if (m.hasModeSpeed)
-                    Text(
-                        'Speed — Normal: ${m.speedNormal}  Elite: ${m.speedElite}',
-                        style: normalStyle),
+                  ..._tieredLines('Speed', m.speed, (v) => v.toString()),
+                  if (m.isMoab.isTiered)
+                    ..._tieredLines('MOAB-class', m.isMoab, _yesNo),
+                  ..._tieredLines('Damage shared with children',
+                      m.distributeDamageToChildren, _yesNo),
                 ],
               ),
             ),
@@ -391,6 +397,34 @@ class _BossBloonState extends State<BossBloon> {
         ),
       ),
     );
+  }
+
+  static String _yesNo(bool v) => v ? 'Yes' : 'No';
+
+  static bool _anyTrue(TieredValue<bool> v) =>
+      v.flat == true ||
+      (v.normal?.any((e) => e) ?? false) ||
+      (v.elite?.any((e) => e) ?? false);
+
+  /// One line for a flat minion value, or a Normal and an Elite line with
+  /// one entry per boss tier.
+  List<Widget> _tieredLines<T>(
+      String label, TieredValue<T>? v, String Function(T) fmt) {
+    if (v == null) return const [];
+    if (!v.isTiered) {
+      return [Text('$label: ${fmt(v.flat as T)}', style: normalStyle)];
+    }
+    String line(List<T> values) => List.generate(
+        values.length, (i) => 'T${i + 1}: ${fmt(values[i])}').join('  ');
+    return [
+      Text('$label:', style: bolderNormalStyle.copyWith(fontSize: 14)),
+      if (v.normal != null)
+        Text('  Normal  ${line(v.normal!)}',
+            style: normalStyle.copyWith(fontSize: 14)),
+      if (v.elite != null)
+        Text('  Elite  ${line(v.elite!)}',
+            style: normalStyle.copyWith(fontSize: 14)),
+    ];
   }
 
   Widget _badge(String label, Color color) {

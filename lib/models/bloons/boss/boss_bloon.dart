@@ -10,6 +10,7 @@ class BossBloonModel extends BaseModel {
   final Map<String, dynamic> mechanics;
   final List<BossMinion> minions;
   final BossTiers tiers;
+  final Map<String, String>? versionDiff;
 
   Map<String, String> get images => {
         'normal': image,
@@ -29,6 +30,9 @@ class BossBloonModel extends BaseModel {
             .map((e) => BossMinion.fromJson(e))
             .toList(),
         tiers = BossTiers.fromJson(json['tiers'] ?? {}),
+        versionDiff = json['versionDiff'] != null
+            ? Map<String, String>.from(json['versionDiff'])
+            : null,
         super(
           json['id'] as String,
           json['name'] as String,
