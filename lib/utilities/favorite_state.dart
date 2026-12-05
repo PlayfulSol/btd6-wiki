@@ -84,7 +84,9 @@ class FavoriteState extends ChangeNotifier {
 
   String toggleFavorite(dynamic item) {
     FavoriteModel favItem = _createFavoriteItem(item);
-    List<FavoriteModel> typeList = getListOfType(favItem.type);
+    // Copy so every change yields a new list; widgets that compare list
+    // identity (OrderableGrid.didUpdateWidget) would otherwise miss it.
+    List<FavoriteModel> typeList = List.of(getListOfType(favItem.type));
     bool addedToFavorites;
 
     if (isFavorite(favItem.type, favItem.id)) {
