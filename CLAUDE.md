@@ -9,11 +9,11 @@ Version: see `version:` in `pubspec.yaml`. Min SDK: 21, Target: 35.
 
 | Package | Purpose |
 |---|---|
-| `go_router ^14` | Navigation |
+| `go_router ^18` | Navigation |
 | `provider ^6` | State management |
 | `adaptive_theme ^3` | System light/dark switching |
 | `carousel_slider ^5` | Image carousels on detail pages |
-| `smooth_page_indicator ^1` | Dot indicators for carousels |
+| `smooth_page_indicator ^3` | Dot indicators for carousels |
 | `auto_size_text ^3` | Grid card name labels |
 | `firebase_analytics ^10` | Analytics events |
 | `shared_preferences ^2` | Favorites persistence |
