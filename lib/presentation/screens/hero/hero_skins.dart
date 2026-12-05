@@ -83,8 +83,8 @@ class _HeroSkinsState extends State<HeroSkins> {
       accentColor: GameColors.hero,
       fadeHeight: 80,
       headerContent: carouselImages.isNotEmpty
-          ? Positioned.fill(
-              bottom: 56,
+          ? Padding(
+              padding: const EdgeInsets.only(bottom: 56),
               child: LayoutBuilder(
                 builder: (context, constraints) => ImageCarousel(
                   images: carouselImages,
