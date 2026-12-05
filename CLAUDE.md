@@ -53,6 +53,7 @@ Routes are defined in `utilities/router.dart`:
 - Use `context.push()` when drilling from a list into a detail page.
 - Use `context.go()` when navigating *laterally* between same-type pages (e.g., bloon → related bloon). This resets the stack so back always returns to the list.
 - Use `context.go()` for bottom nav tab switches.
+- Detail routes are built with `_detailPage` in `utilities/router.dart`, which keys the page by the real path (`/bloons/blue`). `go_router` otherwise keys pages by the route pattern (`/bloons/:id`), so a `context.go` from one bloon to another reuses the open page and its State and never reloads the data. Any new `:id` route must use `_detailPage` too.
 
 ## UI Conventions
 
