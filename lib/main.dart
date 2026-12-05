@@ -141,10 +141,6 @@ class _MyAppState extends State<MyApp> {
           theme: theme,
           darkTheme: darkTheme,
           routerConfig: appRouter.router,
-          // Third-party widgets (reorderables, context_menus, carousel_slider ...) still
-          // use package:flutter/material.dart; the bridge lets them resolve the theme.
-          builder: (context, child) =>
-              MaterialUiCompatibilityBridge(child: child!),
           debugShowCheckedModeBanner: false,
         ),
       ),

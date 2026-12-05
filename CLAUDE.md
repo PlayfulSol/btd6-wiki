@@ -11,6 +11,7 @@ Version: see `version:` in `pubspec.yaml`. Min SDK: 21, Target: 35.
 |---|---|
 | `go_router ^18` | Navigation |
 | `provider ^6` | State management |
+| `flutter_reorderable_grid_view ^5` | Drag-to-reorder favorites (`OrderableGrid`); long press released in place opens the Remove menu |
 | `material_ui ^1` | Material widgets and theme (replaces the deprecated `package:flutter/material.dart`) |
 | `adaptive_theme ^3` | System light/dark switching |
 | `carousel_slider ^5` | Image carousels on detail pages |
@@ -158,7 +159,7 @@ GameColors.forClass(classType) // returns the right color for a tower class
 - Color schemes in `themes/color_schemes.g.dart` — dark: deep navy + orange-gold; light: warm parchment + deep amber.
 - Never use `Colors.teal` — always use `Theme.of(context).colorScheme.primary`.
 - Import `package:material_ui/material_ui.dart`, never `package:flutter/material.dart` (deprecated since Flutter 3.47; the two `ThemeData`/`ColorScheme` classes are different types and do not mix).
-- Third-party widget packages (`reorderables`, `context_menus`, `carousel_slider`, ...) still import the old Material. `MaterialApp.router` in `main.dart` wraps its child in `MaterialUiCompatibilityBridge` so they resolve the theme; without it the favorites screen shows a grey error box in release builds. The bridge is deprecated and temporary: remove it once those packages migrate to `material_ui`.
+- Do not add packages that call `MaterialLocalizations.of` / `Theme.of` from the old `package:flutter/material.dart` (e.g. the abandoned `reorderables`): under `material_ui` they throw and show a grey error box in release builds. Pure `flutter/widgets.dart` packages (`carousel_slider`, `smooth_page_indicator`, `context_menus`, `flutter_reorderable_grid_view`) work without any bridge. Never use `MaterialUiCompatibilityBridge` as a fix; it is deprecated.
 
 ### Card layout for grid items (towers, heroes, maps)
 MapCard-style: image fills the top (Expanded), separate bottom row with a 4px colored left-border bar + `AutoSizeText` name + subtitle + star icon. Do **not** use gradient overlays on PNG sprites (transparent backgrounds look bad).
